@@ -51,6 +51,9 @@ label{font-size:12px;color:var(--muted);margin-top:10px;display:block;}
 .choice button{flex:none;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 12px;font-size:13px;}
 .choice button.sel{background:var(--accent);color:#06130c;border-color:var(--accent);}
 .tag{font-size:11px;background:var(--surface2);border-radius:6px;padding:2px 7px;color:var(--muted);}
+.add-tile{border:1px solid var(--border);border-radius:16px;padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--text);}
+.add-tile-ic{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.add-tile-label{font-size:13px;font-weight:600;}
 .hidden{display:none !important;}
 @keyframes fadeInUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
 @keyframes overlayIn{from{opacity:0;}to{opacity:1;}}
@@ -97,7 +100,7 @@ reports_title:"Rapports",total_by_cat:"Dépenses par catégorie",export_json:"Ex
 cat_food:"Alimentation",cat_transport:"Transport",cat_shop:"Shopping",cat_bills:"Factures",cat_health:"Santé",
 cat_leisure:"Loisirs",cat_home:"Maison",cat_other:"Autres",select_person:"Choisir la personne",no_debts:"Aucune dette",
 no_credits:"Aucune créance",confirm_delete:"Supprimer cette opération ?",delete:"Supprimer",source:"Source",
-choose_type:"Choisissez le type d'opération",fully_paid:"Soldé",edit:"Modifier",wallet_l:"Portefeuille (Espèces)",ccp_l:"Compte postal (CCP)",account_l:"Compte",accounts_title:"Mes comptes",insufficient_balance:"Solde insuffisant dans ce compte",yes_l:"Oui",settings_title:"Paramètres",language_l:"Langue"},
+choose_type:"Choisissez le type d'opération",fully_paid:"Soldé",edit:"Modifier",wallet_l:"Portefeuille (Espèces)",ccp_l:"Compte postal (CCP)",account_l:"Compte",accounts_title:"Mes comptes",insufficient_balance:"Solde insuffisant dans ce compte",yes_l:"Oui",settings_title:"Paramètres",language_l:"Langue",income_by_source:"Revenus par source"},
 ar:{nav_home:"الرئيسية",nav_tx:"العمليات",nav_debts:"الديون",nav_reports:"التقارير",
 balance:"الرصيد المتاح",income:"إجمالي الإيرادات",expense:"إجمالي المصاريف",debt_total:"الديون المستحقة علي",
 credit_total:"الأموال المستحقة لي",net:"الرصيد الصافي",recent:"آخر العمليات",no_data:"لا توجد بيانات",
@@ -110,7 +113,7 @@ reports_title:"التقارير",total_by_cat:"المصاريف حسب الفئ�
 cat_food:"غذاء",cat_transport:"نقل",cat_shop:"تسوق",cat_bills:"فواتير",cat_health:"صحة",
 cat_leisure:"ترفيه",cat_home:"منزل",cat_other:"أخرى",select_person:"اختر الشخص",no_debts:"لا توجد ديون",
 no_credits:"لا توجد ديون مستحقة لك",confirm_delete:"هل تريد حذف هذه العملية؟",delete:"حذف",source:"المصدر",
-choose_type:"اختر نوع العملية",fully_paid:"مسدد",edit:"تعديل",wallet_l:"المحفظة",ccp_l:"الحساب البريدي (CCP)",account_l:"الحساب",accounts_title:"حساباتي",insufficient_balance:"الرصيد غير كافٍ في هذا الحساب",yes_l:"نعم",settings_title:"الإعدادات",language_l:"اللغة"},
+choose_type:"اختر نوع العملية",fully_paid:"مسدد",edit:"تعديل",wallet_l:"المحفظة",ccp_l:"الحساب البريدي (CCP)",account_l:"الحساب",accounts_title:"حساباتي",insufficient_balance:"الرصيد غير كافٍ في هذا الحساب",yes_l:"نعم",settings_title:"الإعدادات",language_l:"اللغة",income_by_source:"الإيرادات حسب المصدر"},
 en:{nav_home:"Home",nav_tx:"Transactions",nav_debts:"Debts",nav_reports:"Reports",
 balance:"Available balance",income:"Total income",expense:"Total expenses",debt_total:"Debts to pay",
 credit_total:"Credits to collect",net:"Net balance",recent:"Recent transactions",no_data:"No data",
@@ -123,7 +126,7 @@ reports_title:"Reports",total_by_cat:"Expenses by category",export_json:"Export 
 cat_food:"Food",cat_transport:"Transport",cat_shop:"Shopping",cat_bills:"Bills",cat_health:"Health",
 cat_leisure:"Leisure",cat_home:"Home",cat_other:"Other",select_person:"Select person",no_debts:"No debts",
 no_credits:"No credits",confirm_delete:"Delete this transaction?",delete:"Delete",source:"Source",
-choose_type:"Choose transaction type",fully_paid:"Paid off",edit:"Edit",wallet_l:"Wallet (Cash)",ccp_l:"Postal account (CCP)",account_l:"Account",accounts_title:"My accounts",insufficient_balance:"Insufficient balance in this account",yes_l:"Yes",settings_title:"Settings",language_l:"Language"}
+choose_type:"Choose transaction type",fully_paid:"Paid off",edit:"Edit",wallet_l:"Wallet (Cash)",ccp_l:"Postal account (CCP)",account_l:"Account",accounts_title:"My accounts",insufficient_balance:"Insufficient balance in this account",yes_l:"Yes",settings_title:"Settings",language_l:"Language",income_by_source:"Income by source"}
 };
 let lang = localStorage.getItem('mf_lang') || 'fr';
 function tr(k){return (DICT[lang]&&DICT[lang][k]) || k;}
@@ -287,8 +290,19 @@ function renderReports(){
     return `<div style="margin-bottom:8px;"><div class="r-sub" style="margin-bottom:3px;">${tr(c)} — ${fmt(v)}</div>
     <div style="background:var(--surface2);border-radius:6px;height:10px;overflow:hidden;"><div style="width:${w}%;height:100%;background:var(--accent);"></div></div></div>`;
   }).join('');
+  const srcTotals = {};
+  ENTRIES.filter(e=>e.type==='income' && e.person).forEach(e=>{ srcTotals[e.person]=(srcTotals[e.person]||0)+e.amount; });
+  const srcEntries = Object.entries(srcTotals).sort((a,b)=>b[1]-a[1]);
+  const maxS = Math.max(1,...srcEntries.map(x=>x[1]));
+  const srcBars = srcEntries.length ? srcEntries.map(([name,v])=>{
+    const w = Math.round((v/maxS)*100);
+    return `<div style="margin-bottom:8px;"><div class="r-sub" style="margin-bottom:3px;">${escapeHtml(name)} — ${fmt(v)}</div>
+    <div style="background:var(--surface2);border-radius:6px;height:10px;overflow:hidden;"><div style="width:${w}%;height:100%;background:var(--blue);"></div></div></div>`;
+  }).join('') : `<div class="empty">${tr('no_data')}</div>`;
   return `<h2>${tr('reports_title')}</h2>
   <div class="card">${bars}</div>
+  <h2>${tr('income_by_source')}</h2>
+  <div class="card">${srcBars}</div>
   <div class="card">
     <button class="secondary" onclick="exportJSON()">${tr('export_json')}</button>
     <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importJSON(event)">
@@ -345,10 +359,24 @@ function openAdd(){
     <div class="sheet">
       <button class="close-x" onclick="closeModal()">✕</button>
       <h3>${tr('choose_type')}</h3>
-      <button class="secondary" onclick="openForm('income')">${tr('income_l')}</button>
-      <button class="secondary" onclick="openForm('expense')">${tr('expense_l')}</button>
-      <button class="secondary" onclick="openForm('debt')">${tr('debt_l')}</button>
-      <button class="secondary" onclick="openForm('credit')">${tr('credit_l')}</button>
+      <div class="grid2" style="margin-top:14px;">
+        <button class="add-tile" onclick="openForm('income')" style="background:linear-gradient(160deg, rgba(48,209,88,.22), rgba(48,209,88,.05));">
+          <div class="add-tile-ic" style="background:rgba(48,209,88,.25);color:var(--accent);">⬆️</div>
+          <div class="add-tile-label">${tr('income_l')}</div>
+        </button>
+        <button class="add-tile" onclick="openForm('expense')" style="background:linear-gradient(160deg, rgba(255,69,58,.22), rgba(255,69,58,.05));">
+          <div class="add-tile-ic" style="background:rgba(255,69,58,.25);color:var(--danger);">⬇️</div>
+          <div class="add-tile-label">${tr('expense_l')}</div>
+        </button>
+        <button class="add-tile" onclick="openForm('debt')" style="background:linear-gradient(160deg, rgba(255,159,10,.22), rgba(255,159,10,.05));">
+          <div class="add-tile-ic" style="background:rgba(255,159,10,.25);color:var(--warn);">🤝</div>
+          <div class="add-tile-label">${tr('debt_l')}</div>
+        </button>
+        <button class="add-tile" onclick="openForm('credit')" style="background:linear-gradient(160deg, rgba(10,132,255,.22), rgba(10,132,255,.05));">
+          <div class="add-tile-ic" style="background:rgba(10,132,255,.25);color:var(--blue);">💵</div>
+          <div class="add-tile-label">${tr('credit_l')}</div>
+        </button>
+      </div>
     </div>
   </div>`;
 }
@@ -365,7 +393,9 @@ function openForm(type, existing){
   const personFields = (type==='debt'||type==='credit') ? `
     <label>${tr('person_name')}</label>
     ${personChips(type)}
-    <input id="f_person" value="${escapeHtml(prePerson)}" required>` : (type==='income' ? `<label>${tr('source')}</label><input id="f_person" value="${escapeHtml(prePerson)}">` : '');
+    <input id="f_person" value="${escapeHtml(prePerson)}" required>` : (type==='income' ? `<label>${tr('source')}</label>
+    ${personChips('income')}
+    <input id="f_person" value="${escapeHtml(prePerson)}">` : '');
   document.getElementById('modalRoot').innerHTML = `
   <div class="sheet-overlay" onclick="if(event.target===this)closeModal()">
     <div class="sheet">
