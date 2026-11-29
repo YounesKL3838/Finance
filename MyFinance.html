@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>MyFinance</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg:#0f1115; --surface:#1a1d24; --surface2:#23262f; --text:#f2f3f5; --muted:#9aa0ab;
+  --accent:#3ddc84; --danger:#ff5d6c; --warn:#ffb648; --border:#2c2f38;
+  color-scheme: dark;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
+body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+#app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;}
+[dir="rtl"] body{direction:rtl;}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 8px;display:flex;justify-content:space-between;align-items:center;}
+header::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10;}
+h1{font-size:18px;margin:0;font-weight:700;}
+.lang-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:20px;padding:6px 12px;font-size:13px;}
+main{flex:1;padding:0 16px 90px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.stat .label{font-size:12px;color:var(--muted);}
+.stat .val{font-size:19px;font-weight:700;margin-top:4px;}
+.pos{color:var(--accent);} .neg{color:var(--danger);}
+h2{font-size:15px;margin:18px 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);}
+.row:last-child{border-bottom:none;}
+.row .r-name{font-weight:600;font-size:14px;}
+.row .r-sub{font-size:12px;color:var(--muted);}
+.row .r-amt{font-weight:700;font-size:14px;}
+.empty{color:var(--muted);font-size:13px;text-align:center;padding:16px 0;}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);display:flex;max-width:480px;margin:0 auto;padding-bottom:env(safe-area-inset-bottom,0px);}
+nav button{flex:1;background:none;border:none;color:var(--muted);font-size:11px;padding:10px 0 8px;display:flex;flex-direction:column;align-items:center;gap:3px;}
+nav button.active{color:var(--accent);}
+nav .ic{font-size:19px;}
+.fab{background:var(--accent);color:#06130c;border-radius:50%;width:48px;height:48px;font-size:26px;line-height:48px;text-align:center;margin-top:-26px;}
+button.primary{width:100%;background:var(--accent);color:#06130c;border:none;border-radius:10px;padding:13px;font-weight:700;font-size:15px;margin-top:10px;}
+button.secondary{width:100%;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:13px;font-weight:600;font-size:14px;margin-top:8px;}
+input,select,textarea{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:11px;font-size:14px;margin-top:6px;}
+label{font-size:12px;color:var(--muted);margin-top:10px;display:block;}
+.sheet-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end;animation:overlayIn .2s ease both;}
+.sheet{background:var(--surface);width:100%;max-width:480px;margin:0 auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:85vh;overflow-y:auto;animation:sheetUp .28s cubic-bezier(.2,.8,.2,1) both;}
+.sheet h3{margin:0 0 4px;}
+.close-x{float:inline-end;background:none;border:none;color:var(--muted);font-size:20px;}
+.choice{display:flex;gap:8px;overflow-x:auto;padding:4px 0;}
+.choice button{flex:none;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 12px;font-size:13px;}
+.choice button.sel{background:var(--accent);color:#06130c;border-color:var(--accent);}
+.tag{font-size:11px;background:var(--surface2);border-radius:6px;padding:2px 7px;color:var(--muted);}
+.hidden{display:none !important;}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+@keyframes overlayIn{from{opacity:0;}to{opacity:1;}}
+@keyframes sheetUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+@keyframes popIn{from{opacity:0;transform:scale(.9);}to{opacity:1;transform:scale(1);}}
+#main.anim{animation:fadeInUp .3s ease both;}
+.card{transition:transform .15s ease;}
+.card:active{transform:scale(.985);}
+button{transition:transform .15s ease, opacity .15s ease, background .2s ease;}
+button:active{transform:scale(.95);opacity:.85;}
+.fab{transition:transform .2s cubic-bezier(.34,1.56,.64,1);}
+nav button:active .ic{transform:scale(1.2);}
+nav .ic{display:inline-block;transition:transform .2s ease;}
+nav button.active .ic{animation:popIn .3s ease both;}
+.row{animation:fadeInUp .25s ease both;}
+.lang-btn{transition:transform .2s ease;}
+.lang-btn:active{transform:rotateY(180deg);}
+</style>
+
+</head>
+<body>
+<div id="app">
+<header><h1 id="t-appname">MyFinance</h1><button class="lang-btn" onclick="toggleLang()" id="langBtn">العربية</button></header>
+<main id="main"></main>
+<nav>
+<button onclick="go('dash')" id="nav-dash"><span class="ic">🏠</span><span data-t="nav_home">Accueil</span></button>
+<button onclick="go('tx')" id="nav-tx"><span class="ic">📄</span><span data-t="nav_tx">Transactions</span></button>
+<button onclick="openAdd()" id="nav-add"><span class="fab">+</span></button>
+<button onclick="go('debts')" id="nav-debts"><span class="ic">🤝</span><span data-t="nav_debts">Dettes</span></button>
+<button onclick="go('reports')" id="nav-reports"><span class="ic">📊</span><span data-t="nav_reports">Rapports</span></button>
+</nav>
+</div>
+<div id="modalRoot"></div>
+<script>
+// ---------- i18n ----------
+const DICT = {
+fr:{nav_home:"Accueil",nav_tx:"Transactions",nav_debts:"Dettes",nav_reports:"Rapports",
+balance:"Solde disponible",income:"Total revenus",expense:"Total dépenses",debt_total:"Dettes à payer",
+credit_total:"Créances à récupérer",net:"Solde net",recent:"Dernières opérations",no_data:"Aucune donnée",
+add_title:"Nouvelle opération",income_l:"Revenu",expense_l:"Dépense",debt_l:"Nouvelle dette",credit_l:"Nouvelle créance",
+repay_l:"Remboursement",amount:"Montant (DZD)",date:"Date",desc:"Description",category:"Catégorie",
+person_name:"Nom complet",phone:"Téléphone (facultatif)",due_date:"Date limite",save:"Enregistrer",cancel:"Annuler",
+all_tx:"Toutes les opérations",debts_i_owe:"Dettes que je dois",credits_owed:"Créances à récupérer",
+remaining:"Restant",paid:"Payé",initial:"Montant initial",repay_btn:"Rembourser / Récupérer",
+reports_title:"Rapports",total_by_cat:"Dépenses par catégorie",export_json:"Exporter (JSON)",import_json:"Importer (JSON)",
+cat_food:"Alimentation",cat_transport:"Transport",cat_shop:"Shopping",cat_bills:"Factures",cat_health:"Santé",
+cat_leisure:"Loisirs",cat_home:"Maison",cat_other:"Autres",select_person:"Choisir la personne",no_debts:"Aucune dette",
+no_credits:"Aucune créance",confirm_delete:"Supprimer cette opération ?",delete:"Supprimer",source:"Source",
+choose_type:"Choisissez le type d'opération",fully_paid:"Soldé"},
+ar:{nav_home:"الرئيسية",nav_tx:"العمليات",nav_debts:"الديون",nav_reports:"التقارير",
+balance:"الرصيد المتاح",income:"إجمالي الإيرادات",expense:"إجمالي المصاريف",debt_total:"الديون المستحقة علي",
+credit_total:"الأموال المستحقة لي",net:"الرصيد الصافي",recent:"آخر العمليات",no_data:"لا توجد بيانات",
+add_title:"عملية جديدة",income_l:"إيراد",expense_l:"مصروف",debt_l:"دين جديد",credit_l:"دين لي (قرض)",
+repay_l:"تسديد",amount:"المبلغ (دج)",date:"التاريخ",desc:"الوصف",category:"الفئة",
+person_name:"الاسم الكامل",phone:"الهاتف (اختياري)",due_date:"تاريخ الاستحقاق",save:"حفظ",cancel:"إلغاء",
+all_tx:"كل العمليات",debts_i_owe:"الديون التي أدين بها",credits_owed:"الأموال المستحقة لي",
+remaining:"المتبقي",paid:"المدفوع",initial:"المبلغ الأصلي",repay_btn:"تسديد / استرجاع",
+reports_title:"التقارير",total_by_cat:"المصاريف حسب الفئة",export_json:"تصدير (JSON)",import_json:"استيراد (JSON)",
+cat_food:"غذاء",cat_transport:"نقل",cat_shop:"تسوق",cat_bills:"فواتير",cat_health:"صحة",
+cat_leisure:"ترفيه",cat_home:"منزل",cat_other:"أخرى",select_person:"اختر الشخص",no_debts:"لا توجد ديون",
+no_credits:"لا توجد ديون مستحقة لك",confirm_delete:"هل تريد حذف هذه العملية؟",delete:"حذف",source:"المصدر",
+choose_type:"اختر نوع العملية",fully_paid:"مسدد"}
+};
+let lang = localStorage.getItem('mf_lang') || 'fr';
+function tr(k){return (DICT[lang]&&DICT[lang][k]) || k;}
+function toggleLang(){lang = lang==='fr'?'ar':'fr'; localStorage.setItem('mf_lang',lang); applyLang(); render();}
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang==='ar'?'rtl':'ltr';
+  document.getElementById('langBtn').textContent = lang==='fr'?'العربية':'Français';
+  document.querySelectorAll('[data-t]').forEach(el=>el.textContent = tr(el.getAttribute('data-t')));
+}
+const CATS = ['cat_food','cat_transport','cat_shop','cat_bills','cat_health','cat_leisure','cat_home','cat_other'];
+
+// ---------- IndexedDB ----------
+let db;
+function openDB(){return new Promise((res,rej)=>{
+  const r = indexedDB.open('myfinance_db',1);
+  r.onupgradeneeded = e=>{ const d=e.target.result; if(!d.objectStoreNames.contains('entries')) d.createObjectStore('entries',{keyPath:'id'}); };
+  r.onsuccess = e=>{db=e.target.result; res();};
+  r.onerror = e=>rej(e);
+});}
+function allEntries(){return new Promise((res,rej)=>{
+  try{const tx=db.transaction('entries','readonly');const st=tx.objectStore('entries');const req=st.getAll();
+  req.onsuccess=()=>res(req.result||[]); req.onerror=()=>rej(req.error);}catch(e){res([]);}
+});}
+function putEntry(e){return new Promise((res,rej)=>{
+  const tx=db.transaction('entries','readwrite'); tx.objectStore('entries').put(e);
+  tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error);
+});}
+function delEntry(id){return new Promise((res,rej)=>{
+  const tx=db.transaction('entries','readwrite'); tx.objectStore('entries').delete(id);
+  tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error);
+});}
+
+let ENTRIES = [];
+let currentPage = 'dash';
+
+function uid(){return 'e'+Date.now()+Math.random().toString(36).slice(2,8);}
+
+function computeTotals(){
+  let income=0, expense=0, debt=0, credit=0;
+  const byPerson = {}; // key: name+type -> {initial, paid, phone, due, type:'debt'|'credit', entries:[]}
+  ENTRIES.forEach(e=>{
+    if(e.type==='income') income+=e.amount;
+    else if(e.type==='expense') expense+=e.amount;
+    else if(e.type==='debt'){ debt+=e.amount; const k='d_'+e.person; byPerson[k]=byPerson[k]||{name:e.person,phone:e.phone,type:'debt',initial:0,paid:0,due:e.due}; byPerson[k].initial+=e.amount; }
+    else if(e.type==='credit'){ credit+=e.amount; const k='c_'+e.person; byPerson[k]=byPerson[k]||{name:e.person,phone:e.phone,type:'credit',initial:0,paid:0,due:e.due}; byPerson[k].initial+=e.amount; }
+    else if(e.type==='repay_debt'){ const k='d_'+e.person; byPerson[k]=byPerson[k]||{name:e.person,type:'debt',initial:0,paid:0}; byPerson[k].paid+=e.amount; }
+    else if(e.type==='repay_credit'){ const k='c_'+e.person; byPerson[k]=byPerson[k]||{name:e.person,type:'credit',initial:0,paid:0}; byPerson[k].paid+=e.amount; }
+  });
+  let debtRemaining=0, creditRemaining=0;
+  Object.values(byPerson).forEach(p=>{ const rem=p.initial-p.paid; if(p.type==='debt') debtRemaining+=rem; else creditRemaining+=rem; });
+  const balance = income - expense + debt - credit - sumRepayDebt() + sumRepayCredit();
+  const net = balance - debtRemaining + creditRemaining;
+  return {income, expense, debtRemaining, creditRemaining, balance, net, byPerson};
+}
+function sumRepayDebt(){return ENTRIES.filter(e=>e.type==='repay_debt').reduce((s,e)=>s+e.amount,0);}
+function sumRepayCredit(){return ENTRIES.filter(e=>e.type==='repay_credit').reduce((s,e)=>s+e.amount,0);}
+
+function fmt(n){ return (Math.round(n*100)/100).toLocaleString(lang==='ar'?'ar-DZ':'fr-DZ') + ' DZD'; }
+
+function go(page){ currentPage=page; render();
+  ['dash','tx','debts','reports'].forEach(p=>{const b=document.getElementById('nav-'+p); if(b) b.classList.toggle('active',p===page);});
+}
+
+function render(){
+  const m = document.getElementById('main');
+  m.classList.remove('anim');
+  void m.offsetWidth;
+  if(currentPage==='dash') m.innerHTML = renderDash();
+  else if(currentPage==='tx') m.innerHTML = renderTx();
+  else if(currentPage==='debts') m.innerHTML = renderDebts();
+  else if(currentPage==='reports') m.innerHTML = renderReports();
+  m.classList.add('anim');
+  m.querySelectorAll('.row').forEach((r,i)=>{ r.style.animationDelay = (i*0.03)+'s'; });
+  applyLang();
+}
+
+function renderDash(){
+  const t = computeTotals();
+  const recent = [...ENTRIES].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+  return `
+  <div class="grid2">
+    <div class="card stat"><div class="label">${tr('balance')}</div><div class="val ${t.balance>=0?'pos':'neg'}">${fmt(t.balance)}</div></div>
+    <div class="card stat"><div class="label">${tr('net')}</div><div class="val ${t.net>=0?'pos':'neg'}">${fmt(t.net)}</div></div>
+    <div class="card stat"><div class="label">${tr('income')}</div><div class="val pos">${fmt(t.income)}</div></div>
+    <div class="card stat"><div class="label">${tr('expense')}</div><div class="val neg">${fmt(t.expense)}</div></div>
+    <div class="card stat"><div class="label">${tr('debt_total')}</div><div class="val neg">${fmt(t.debtRemaining)}</div></div>
+    <div class="card stat"><div class="label">${tr('credit_total')}</div><div class="val pos">${fmt(t.creditRemaining)}</div></div>
+  </div>
+  <h2>${tr('recent')}</h2>
+  <div class="card">${recent.length? recent.map(rowHtml).join('') : `<div class="empty">${tr('no_data')}</div>`}</div>`;
+}
+
+function rowHtml(e){
+  const signMap = {income:'+',expense:'-',debt:'+',credit:'-',repay_debt:'-',repay_credit:'+'};
+  const clsMap = {income:'pos',expense:'neg',debt:'pos',credit:'neg',repay_debt:'neg',repay_credit:'pos'};
+  const labelMap = {income:tr('income_l'),expense:tr('expense_l'),debt:tr('debt_l'),credit:tr('credit_l'),repay_debt:tr('repay_l'),repay_credit:tr('repay_l')};
+  const sub = e.person ? e.person : (e.category? tr(e.category):'');
+  return `<div class="row">
+    <div><div class="r-name">${labelMap[e.type]||''}</div><div class="r-sub">${sub} · ${e.date}${e.description?(' · '+escapeHtml(e.description)):''}</div></div>
+    <div style="text-align:end">
+      <div class="r-amt ${clsMap[e.type]}">${signMap[e.type]}${fmt(e.amount)}</div>
+      <button onclick="deleteEntry('${e.id}')" style="background:none;border:none;color:var(--muted);font-size:11px;">${tr('delete')}</button>
+    </div>
+  </div>`;
+}
+function escapeHtml(s){return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function renderTx(){
+  const sorted = [...ENTRIES].sort((a,b)=>b.date.localeCompare(a.date));
+  return `<h2>${tr('all_tx')}</h2><div class="card">${sorted.length? sorted.map(rowHtml).join('') : `<div class="empty">${tr('no_data')}</div>`}</div>`;
+}
+
+function renderDebts(){
+  const t = computeTotals();
+  const debts = Object.values(t.byPerson).filter(p=>p.type==='debt');
+  const credits = Object.values(t.byPerson).filter(p=>p.type==='credit');
+  function personRow(p,isDebt){
+    const rem = p.initial - p.paid;
+    return `<div class="row">
+      <div><div class="r-name">${escapeHtml(p.name)}</div><div class="r-sub">${tr('initial')}: ${fmt(p.initial)} · ${tr('paid')}: ${fmt(p.paid)}</div></div>
+      <div style="text-align:end">
+        <div class="r-amt ${rem<=0?'':( isDebt?'neg':'pos')}">${rem<=0? tr('fully_paid') : fmt(rem)}</div>
+        ${rem>0?`<button onclick="openRepay('${escapeHtml(p.name)}','${isDebt?'repay_debt':'repay_credit'}')" style="background:none;border:none;color:var(--accent);font-size:11px;">${tr('repay_btn')}</button>`:''}
+      </div>
+    </div>`;
+  }
+  return `<h2>${tr('debts_i_owe')}</h2><div class="card">${debts.length? debts.map(p=>personRow(p,true)).join(''):`<div class="empty">${tr('no_debts')}</div>`}</div>
+  <h2>${tr('credits_owed')}</h2><div class="card">${credits.length? credits.map(p=>personRow(p,false)).join(''):`<div class="empty">${tr('no_credits')}</div>`}</div>`;
+}
+
+function renderReports(){
+  const t = computeTotals();
+  const catTotals = {};
+  ENTRIES.filter(e=>e.type==='expense').forEach(e=>{ catTotals[e.category]=(catTotals[e.category]||0)+e.amount; });
+  const maxV = Math.max(1,...Object.values(catTotals));
+  const bars = CATS.map(c=>{
+    const v = catTotals[c]||0; const w = Math.round((v/maxV)*100);
+    return `<div style="margin-bottom:8px;"><div class="r-sub" style="margin-bottom:3px;">${tr(c)} — ${fmt(v)}</div>
+    <div style="background:var(--surface2);border-radius:6px;height:10px;overflow:hidden;"><div style="width:${w}%;height:100%;background:var(--accent);"></div></div></div>`;
+  }).join('');
+  return `<h2>${tr('reports_title')}</h2>
+  <div class="card">${bars}</div>
+  <div class="card">
+    <button class="secondary" onclick="exportJSON()">${tr('export_json')}</button>
+    <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importJSON(event)">
+    <button class="secondary" onclick="document.getElementById('importFile').click()">${tr('import_json')}</button>
+  </div>`;
+}
+
+function exportJSON(){
+  const blob = new Blob([JSON.stringify(ENTRIES,null,2)],{type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download='myfinance-export.json'; a.click();
+  URL.revokeObjectURL(url);
+}
+function importJSON(ev){
+  const file = ev.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = async ()=>{
+    try{
+      const data = JSON.parse(reader.result);
+      if(!confirm(lang==='fr'?'Remplacer toutes les données existantes ?':'استبدال كل البيانات الحالية؟')) return;
+      const tx = db.transaction('entries','readwrite'); tx.objectStore('entries').clear();
+      for(const e of data){ tx.objectStore('entries').put(e); }
+      tx.oncomplete = async ()=>{ ENTRIES = await allEntries(); render(); };
+    }catch(e){ alert('Invalid JSON'); }
+  };
+  reader.readAsText(file);
+}
+
+async function deleteEntry(id){
+  if(!confirm(tr('confirm_delete'))) return;
+  await delEntry(id); ENTRIES = await allEntries(); render();
+}
+
+// ---------- Add sheet ----------
+function closeModal(){ document.getElementById('modalRoot').innerHTML=''; }
+function openAdd(){
+  document.getElementById('modalRoot').innerHTML = `
+  <div class="sheet-overlay" onclick="if(event.target===this)closeModal()">
+    <div class="sheet">
+      <button class="close-x" onclick="closeModal()">✕</button>
+      <h3>${tr('choose_type')}</h3>
+      <button class="secondary" onclick="openForm('income')">${tr('income_l')}</button>
+      <button class="secondary" onclick="openForm('expense')">${tr('expense_l')}</button>
+      <button class="secondary" onclick="openForm('debt')">${tr('debt_l')}</button>
+      <button class="secondary" onclick="openForm('credit')">${tr('credit_l')}</button>
+    </div>
+  </div>`;
+}
+function openForm(type){
+  const today = new Date().toISOString().slice(0,10);
+  const titleMap = {income:tr('income_l'),expense:tr('expense_l'),debt:tr('debt_l'),credit:tr('credit_l')};
+  const catOptions = type==='expense' ? `<label>${tr('category')}</label><div class="choice" id="catChoice">${CATS.map((c,i)=>`<button type="button" class="${i===0?'sel':''}" data-cat="${c}" onclick="selCat(this)">${tr(c)}</button>`).join('')}</div>` : '';
+  const personFields = (type==='debt'||type==='credit') ? `
+    <label>${tr('person_name')}</label><input id="f_person" required>
+    <label>${tr('phone')}</label><input id="f_phone">
+    <label>${tr('due_date')}</label><input id="f_due" type="date">` : (type==='income' ? `<label>${tr('source')}</label><input id="f_person">` : '');
+  document.getElementById('modalRoot').innerHTML = `
+  <div class="sheet-overlay" onclick="if(event.target===this)closeModal()">
+    <div class="sheet">
+      <button class="close-x" onclick="closeModal()">✕</button>
+      <h3>${titleMap[type]}</h3>
+      <label>${tr('amount')}</label><input id="f_amount" type="number" inputmode="decimal" required>
+      <label>${tr('date')}</label><input id="f_date" type="date" value="${today}">
+      ${personFields}
+      ${catOptions}
+      <label>${tr('desc')}</label><textarea id="f_desc" rows="2"></textarea>
+      <button class="primary" onclick="saveForm('${type}')">${tr('save')}</button>
+    </div>
+  </div>`;
+}
+let selectedCat = CATS[0];
+function selCat(btn){ document.querySelectorAll('#catChoice button').forEach(b=>b.classList.remove('sel')); btn.classList.add('sel'); selectedCat = btn.dataset.cat; }
+async function saveForm(type){
+  const amount = parseFloat(document.getElementById('f_amount').value);
+  if(!amount || amount<=0){ alert(tr('amount')); return; }
+  const date = document.getElementById('f_date').value || new Date().toISOString().slice(0,10);
+  const desc = document.getElementById('f_desc') ? document.getElementById('f_desc').value : '';
+  const entry = { id: uid(), type, amount, date, description: desc };
+  if(type==='expense'){ entry.category = selectedCat; }
+  if(type==='income'){ entry.person = document.getElementById('f_person') ? document.getElementById('f_person').value : ''; }
+  if(type==='debt' || type==='credit'){
+    entry.person = document.getElementById('f_person').value.trim();
+    entry.phone = document.getElementById('f_phone').value;
+    entry.due = document.getElementById('f_due').value;
+    if(!entry.person){ alert(tr('person_name')); return; }
+  }
+  await putEntry(entry);
+  ENTRIES = await allEntries();
+  closeModal(); go('dash');
+}
+function openRepay(personName, type){
+  document.getElementById('modalRoot').innerHTML = `
+  <div class="sheet-overlay" onclick="if(event.target===this)closeModal()">
+    <div class="sheet">
+      <button class="close-x" onclick="closeModal()">✕</button>
+      <h3>${tr('repay_l')} — ${escapeHtml(personName)}</h3>
+      <label>${tr('amount')}</label><input id="f_amount" type="number" inputmode="decimal">
+      <label>${tr('date')}</label><input id="f_date" type="date" value="${new Date().toISOString().slice(0,10)}">
+      <button class="primary" onclick="saveRepay('${type}','${escapeHtml(personName).replace(/'/g,"\\'")}')">${tr('save')}</button>
+    </div>
+  </div>`;
+}
+async function saveRepay(type, person){
+  const amount = parseFloat(document.getElementById('f_amount').value);
+  if(!amount || amount<=0) return;
+  const date = document.getElementById('f_date').value;
+  await putEntry({ id: uid(), type, amount, date, person });
+  ENTRIES = await allEntries();
+  closeModal(); go('debts');
+}
+
+// ---------- init ----------
+(async function init(){
+  try{ await openDB(); ENTRIES = await allEntries(); }catch(e){ ENTRIES = []; }
+  applyLang();
+  go('dash');
+})();
+</script>
+</body>
+</html>
