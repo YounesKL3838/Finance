@@ -17,8 +17,8 @@ html,body{height:100%;margin:0;background:var(--bg) radial-gradient(circle at 12
 body{padding-bottom:env(safe-area-inset-bottom,0px);}
 #app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;}
 [dir="rtl"] body{direction:rtl;}
-.lang-btn{background:rgba(44,44,46,.85);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border:1px solid var(--border);color:var(--text);border-radius:20px;padding:7px 14px;font-size:13px;position:fixed;top:calc(14px + env(safe-area-inset-top,0px));inset-inline-end:16px;z-index:15;box-shadow:0 4px 14px rgba(0,0,0,.35);}
-main{flex:1;padding:calc(56px + env(safe-area-inset-top,0px)) 16px 110px;}
+
+main{flex:1;padding:calc(20px + env(safe-area-inset-top,0px)) 16px 110px;}
 .card{background:linear-gradient(165deg, rgba(255,255,255,.05), rgba(255,255,255,0) 60%), var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 6px 20px rgba(0,0,0,.35);}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
 .stat{position:relative;padding:12px !important;}
@@ -66,14 +66,12 @@ nav button:active .ic{transform:scale(1.2);}
 nav .ic{display:inline-block;transition:transform .2s ease;}
 nav button.active .ic{animation:popIn .3s ease both;}
 .row{animation:fadeInUp .25s ease both;}
-.lang-btn{transition:transform .2s ease;}
-.lang-btn:active{transform:rotateY(180deg);}
 </style>
 
 </head>
 <body>
 <div id="app">
-<button class="lang-btn" onclick="toggleLang()" id="langBtn">العربية</button>
+
 <main id="main"></main>
 <nav>
 <button onclick="go('dash')" id="nav-dash"><span class="ic">🏠</span><span data-t="nav_home">Accueil</span></button>
@@ -99,7 +97,7 @@ reports_title:"Rapports",total_by_cat:"Dépenses par catégorie",export_json:"Ex
 cat_food:"Alimentation",cat_transport:"Transport",cat_shop:"Shopping",cat_bills:"Factures",cat_health:"Santé",
 cat_leisure:"Loisirs",cat_home:"Maison",cat_other:"Autres",select_person:"Choisir la personne",no_debts:"Aucune dette",
 no_credits:"Aucune créance",confirm_delete:"Supprimer cette opération ?",delete:"Supprimer",source:"Source",
-choose_type:"Choisissez le type d'opération",fully_paid:"Soldé",edit:"Modifier",wallet_l:"Portefeuille (Espèces)",ccp_l:"Compte postal (CCP)",account_l:"Compte",accounts_title:"Mes comptes",insufficient_balance:"Solde insuffisant dans ce compte",yes_l:"Oui"},
+choose_type:"Choisissez le type d'opération",fully_paid:"Soldé",edit:"Modifier",wallet_l:"Portefeuille (Espèces)",ccp_l:"Compte postal (CCP)",account_l:"Compte",accounts_title:"Mes comptes",insufficient_balance:"Solde insuffisant dans ce compte",yes_l:"Oui",settings_title:"Paramètres",language_l:"Langue"},
 ar:{nav_home:"الرئيسية",nav_tx:"العمليات",nav_debts:"الديون",nav_reports:"التقارير",
 balance:"الرصيد المتاح",income:"إجمالي الإيرادات",expense:"إجمالي المصاريف",debt_total:"الديون المستحقة علي",
 credit_total:"الأموال المستحقة لي",net:"الرصيد الصافي",recent:"آخر العمليات",no_data:"لا توجد بيانات",
@@ -112,16 +110,43 @@ reports_title:"التقارير",total_by_cat:"المصاريف حسب الفئ�
 cat_food:"غذاء",cat_transport:"نقل",cat_shop:"تسوق",cat_bills:"فواتير",cat_health:"صحة",
 cat_leisure:"ترفيه",cat_home:"منزل",cat_other:"أخرى",select_person:"اختر الشخص",no_debts:"لا توجد ديون",
 no_credits:"لا توجد ديون مستحقة لك",confirm_delete:"هل تريد حذف هذه العملية؟",delete:"حذف",source:"المصدر",
-choose_type:"اختر نوع العملية",fully_paid:"مسدد",edit:"تعديل",wallet_l:"المحفظة",ccp_l:"الحساب البريدي (CCP)",account_l:"الحساب",accounts_title:"حساباتي",insufficient_balance:"الرصيد غير كافٍ في هذا الحساب",yes_l:"نعم"}
+choose_type:"اختر نوع العملية",fully_paid:"مسدد",edit:"تعديل",wallet_l:"المحفظة",ccp_l:"الحساب البريدي (CCP)",account_l:"الحساب",accounts_title:"حساباتي",insufficient_balance:"الرصيد غير كافٍ في هذا الحساب",yes_l:"نعم",settings_title:"الإعدادات",language_l:"اللغة"},
+en:{nav_home:"Home",nav_tx:"Transactions",nav_debts:"Debts",nav_reports:"Reports",
+balance:"Available balance",income:"Total income",expense:"Total expenses",debt_total:"Debts to pay",
+credit_total:"Credits to collect",net:"Net balance",recent:"Recent transactions",no_data:"No data",
+add_title:"New transaction",income_l:"Income",expense_l:"Expense",debt_l:"New debt",credit_l:"New credit",
+repay_l:"Repayment",amount:"Amount (DZD)",date:"Date",desc:"Description",category:"Category",
+person_name:"Full name",phone:"Phone (optional)",due_date:"Due date",save:"Save",cancel:"Cancel",
+all_tx:"All transactions",debts_i_owe:"Debts I owe",credits_owed:"Credits to collect",
+remaining:"Remaining",paid:"Paid",initial:"Initial amount",repay_btn:"Repay / Collect",
+reports_title:"Reports",total_by_cat:"Expenses by category",export_json:"Export (JSON)",import_json:"Import (JSON)",
+cat_food:"Food",cat_transport:"Transport",cat_shop:"Shopping",cat_bills:"Bills",cat_health:"Health",
+cat_leisure:"Leisure",cat_home:"Home",cat_other:"Other",select_person:"Select person",no_debts:"No debts",
+no_credits:"No credits",confirm_delete:"Delete this transaction?",delete:"Delete",source:"Source",
+choose_type:"Choose transaction type",fully_paid:"Paid off",edit:"Edit",wallet_l:"Wallet (Cash)",ccp_l:"Postal account (CCP)",account_l:"Account",accounts_title:"My accounts",insufficient_balance:"Insufficient balance in this account",yes_l:"Yes",settings_title:"Settings",language_l:"Language"}
 };
 let lang = localStorage.getItem('mf_lang') || 'fr';
 function tr(k){return (DICT[lang]&&DICT[lang][k]) || k;}
-function toggleLang(){lang = lang==='fr'?'ar':'fr'; localStorage.setItem('mf_lang',lang); applyLang(); render();}
+function setLang(l){ lang=l; localStorage.setItem('mf_lang',lang); applyLang(); render(); }
 function applyLang(){
   document.documentElement.lang = lang;
   document.documentElement.dir = lang==='ar'?'rtl':'ltr';
-  document.getElementById('langBtn').textContent = lang==='fr'?'العربية':'Français';
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent = tr(el.getAttribute('data-t')));
+}
+function openSettings(){
+  document.getElementById('modalRoot').innerHTML = `
+  <div class="sheet-overlay" onclick="if(event.target===this)closeModal()">
+    <div class="sheet">
+      <button class="close-x" onclick="closeModal()">✕</button>
+      <h3>${tr('settings_title')}</h3>
+      <label>${tr('language_l')}</label>
+      <div class="choice">
+        <button type="button" class="${lang==='fr'?'sel':''}" onclick="setLang('fr');openSettings();">Français</button>
+        <button type="button" class="${lang==='ar'?'sel':''}" onclick="setLang('ar');openSettings();">العربية</button>
+        <button type="button" class="${lang==='en'?'sel':''}" onclick="setLang('en');openSettings();">English</button>
+      </div>
+    </div>
+  </div>`;
 }
 const CATS = ['cat_food','cat_transport','cat_shop','cat_bills','cat_health','cat_leisure','cat_home','cat_other'];
 
@@ -194,7 +219,7 @@ function renderDash(){
   const t = computeTotals();
   const walletBal = Math.max(0, computeAccountBalance('wallet'));
   const ccpBal = computeAccountBalance('ccp');
-  const recent = [...ENTRIES].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+  const recent = [...ENTRIES].sort((a,b)=> b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).slice(0,5);
   return `
   <div class="grid2">
     <div class="card stat"><div class="ic-badge" style="background:rgba(48,209,88,.18);color:var(--accent);">💰</div><div class="label">${tr('balance')}</div><div class="val ${t.balance>=0?'pos':'neg'}">${fmt(t.balance)}</div></div>
@@ -230,7 +255,7 @@ function rowHtml(e){
 function escapeHtml(s){return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 function renderTx(){
-  const sorted = [...ENTRIES].sort((a,b)=>b.date.localeCompare(a.date));
+  const sorted = [...ENTRIES].sort((a,b)=> b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
   return `<h2>${tr('all_tx')}</h2><div class="card">${sorted.length? sorted.map(rowHtml).join('') : `<div class="empty">${tr('no_data')}</div>`}</div>`;
 }
 
@@ -268,6 +293,9 @@ function renderReports(){
     <button class="secondary" onclick="exportJSON()">${tr('export_json')}</button>
     <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importJSON(event)">
     <button class="secondary" onclick="document.getElementById('importFile').click()">${tr('import_json')}</button>
+  </div>
+  <div class="card">
+    <button class="secondary" onclick="openSettings()">${tr('settings_title')}</button>
   </div>`;
 }
 
@@ -415,7 +443,7 @@ function openPersonDetail(name, type){
       <button class="close-x" onclick="closeModal()">✕</button>
       <h3>${escapeHtml(name)}</h3>
       <div class="r-sub" style="margin-bottom:10px;">${tr('initial')}: ${fmt(initial)} · ${tr('paid')}: ${fmt(paid)} · ${tr('remaining')}: ${fmt(rem)}</div>
-      <div>${related.sort((a,b)=>b.date.localeCompare(a.date)).map(rowHtml).join('') || `<div class="empty">${tr('no_data')}</div>`}</div>
+      <div>${related.sort((a,b)=> b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).map(rowHtml).join('') || `<div class="empty">${tr('no_data')}</div>`}</div>
       <button class="primary" onclick="openForm('${type}', {person:_detailPerson})">${type==='debt'?tr('debt_l'):tr('credit_l')}</button>
       ${rem>0?`<button class="secondary" onclick="openRepay(_detailPerson,'${otherType}')">${tr('repay_btn')}</button>`:''}
     </div>
