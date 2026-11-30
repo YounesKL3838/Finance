@@ -100,7 +100,7 @@ reports_title:"Rapports",total_by_cat:"Dépenses par catégorie",export_json:"Ex
 cat_food:"Alimentation",cat_transport:"Transport",cat_shop:"Shopping",cat_bills:"Factures",cat_health:"Santé",
 cat_leisure:"Loisirs",cat_home:"Maison",cat_other:"Autres",select_person:"Choisir la personne",no_debts:"Aucune dette",
 no_credits:"Aucune créance",confirm_delete:"Supprimer cette opération ?",delete:"Supprimer",source:"Source",
-choose_type:"Choisissez le type d'opération",fully_paid:"Soldé",edit:"Modifier",wallet_l:"Portefeuille (Espèces)",ccp_l:"Compte postal (CCP)",account_l:"Compte",accounts_title:"Mes comptes",insufficient_balance:"Solde insuffisant dans ce compte",yes_l:"Oui",settings_title:"Paramètres",language_l:"Langue",income_by_source:"Revenus par source"},
+choose_type:"Choisissez le type d'opération",fully_paid:"Soldé",edit:"Modifier",wallet_l:"Portefeuille (Espèces)",ccp_l:"Compte postal (CCP)",account_l:"Compte",accounts_title:"Mes comptes",insufficient_balance:"Solde insuffisant dans ce compte",yes_l:"Oui",settings_title:"Paramètres",language_l:"Langue",income_by_source:"Revenus par source",switch_account_l:"Changer de compte"},
 ar:{nav_home:"الرئيسية",nav_tx:"العمليات",nav_debts:"الديون",nav_reports:"التقارير",
 balance:"الرصيد المتاح",income:"إجمالي الإيرادات",expense:"إجمالي المصاريف",debt_total:"الديون المستحقة علي",
 credit_total:"الأموال المستحقة لي",net:"الرصيد الصافي",recent:"آخر العمليات",no_data:"لا توجد بيانات",
@@ -113,7 +113,7 @@ reports_title:"التقارير",total_by_cat:"المصاريف حسب الفئ�
 cat_food:"غذاء",cat_transport:"نقل",cat_shop:"تسوق",cat_bills:"فواتير",cat_health:"صحة",
 cat_leisure:"ترفيه",cat_home:"منزل",cat_other:"أخرى",select_person:"اختر الشخص",no_debts:"لا توجد ديون",
 no_credits:"لا توجد ديون مستحقة لك",confirm_delete:"هل تريد حذف هذه العملية؟",delete:"حذف",source:"المصدر",
-choose_type:"اختر نوع العملية",fully_paid:"مسدد",edit:"تعديل",wallet_l:"المحفظة",ccp_l:"الحساب البريدي (CCP)",account_l:"الحساب",accounts_title:"حساباتي",insufficient_balance:"الرصيد غير كافٍ في هذا الحساب",yes_l:"نعم",settings_title:"الإعدادات",language_l:"اللغة",income_by_source:"الإيرادات حسب المصدر"},
+choose_type:"اختر نوع العملية",fully_paid:"مسدد",edit:"تعديل",wallet_l:"المحفظة",ccp_l:"الحساب البريدي (CCP)",account_l:"الحساب",accounts_title:"حساباتي",insufficient_balance:"الرصيد غير كافٍ في هذا الحساب",yes_l:"نعم",settings_title:"الإعدادات",language_l:"اللغة",income_by_source:"الإيرادات حسب المصدر",switch_account_l:"تبديل الحساب"},
 en:{nav_home:"Home",nav_tx:"Transactions",nav_debts:"Debts",nav_reports:"Reports",
 balance:"Available balance",income:"Total income",expense:"Total expenses",debt_total:"Debts to pay",
 credit_total:"Credits to collect",net:"Net balance",recent:"Recent transactions",no_data:"No data",
@@ -126,7 +126,7 @@ reports_title:"Reports",total_by_cat:"Expenses by category",export_json:"Export 
 cat_food:"Food",cat_transport:"Transport",cat_shop:"Shopping",cat_bills:"Bills",cat_health:"Health",
 cat_leisure:"Leisure",cat_home:"Home",cat_other:"Other",select_person:"Select person",no_debts:"No debts",
 no_credits:"No credits",confirm_delete:"Delete this transaction?",delete:"Delete",source:"Source",
-choose_type:"Choose transaction type",fully_paid:"Paid off",edit:"Edit",wallet_l:"Wallet (Cash)",ccp_l:"Postal account (CCP)",account_l:"Account",accounts_title:"My accounts",insufficient_balance:"Insufficient balance in this account",yes_l:"Yes",settings_title:"Settings",language_l:"Language",income_by_source:"Income by source"}
+choose_type:"Choose transaction type",fully_paid:"Paid off",edit:"Edit",wallet_l:"Wallet (Cash)",ccp_l:"Postal account (CCP)",account_l:"Account",accounts_title:"My accounts",insufficient_balance:"Insufficient balance in this account",yes_l:"Yes",settings_title:"Settings",language_l:"Language",income_by_source:"Income by source",switch_account_l:"Switch account"}
 };
 let lang = localStorage.getItem('mf_lang') || 'fr';
 function tr(k){return (DICT[lang]&&DICT[lang][k]) || k;}
@@ -148,8 +148,61 @@ function openSettings(){
         <button type="button" class="${lang==='ar'?'sel':''}" onclick="setLang('ar');openSettings();">العربية</button>
         <button type="button" class="${lang==='en'?'sel':''}" onclick="setLang('en');openSettings();">English</button>
       </div>
+      <label>${tr('accounts_title')}</label>
+      <div id="acctManage">${accountManageRows()}</div>
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <input id="newAccInput2" placeholder="${tr('account_l')}" style="flex:1;">
+        <button type="button" class="primary" style="width:auto;margin-top:0;padding:0 18px;" onclick="addAccountFromSettings()">+</button>
+      </div>
     </div>
   </div>`;
+}
+function accountManageRows(){
+  return ACCOUNTS.map(a=>{
+    const active = a.id===currentAccount;
+    return `<div class="row" style="gap:6px;">
+      <button type="button" onclick="switchAccount('${a.id}')" style="flex:1;text-align:start;background:none;border:none;color:${active?'var(--blue)':'var(--text)'};font-size:14px;font-weight:${active?'700':'400'};">${active?'✓ ':''}${escapeHtml(a.name)}</button>
+      <button type="button" onclick="renamePrompt('${a.id}')" style="background:none;border:none;color:var(--muted);font-size:14px;">✏️</button>
+      ${ACCOUNTS.length>1?`<button type="button" onclick="removeAccount('${a.id}')" style="background:none;border:none;color:var(--danger);font-size:16px;">✕</button>`:''}
+    </div>`;
+  }).join('');
+}
+function switchAccount(id){ currentAccount=id; localStorage.setItem('mf_current_account', id); closeModal(); go('dash'); }
+function renamePrompt(id){
+  const a = ACCOUNTS.find(x=>x.id===id); if(!a) return;
+  document.getElementById('modalRoot').innerHTML = `
+  <div class="sheet-overlay" onclick="if(event.target===this)closeModal()">
+    <div class="sheet">
+      <button class="close-x" onclick="openSettings()">✕</button>
+      <h3>${tr('account_l')}</h3>
+      <input id="renameInput" value="${escapeHtml(a.name)}">
+      <button class="primary" onclick="confirmRename('${id}')">${tr('save')}</button>
+    </div>
+  </div>`;
+}
+function confirmRename(id){
+  const val = document.getElementById('renameInput').value.trim();
+  if(val){ renameAccount(id, val); }
+  openSettings();
+}
+function renameAccount(id, name){
+  const a = ACCOUNTS.find(x=>x.id===id); if(a){ a.name = name.trim() || a.name; saveAccounts(); }
+}
+function removeAccount(id){
+  if(ACCOUNTS.length<=1) return;
+  showConfirm(tr('confirm_delete'), ()=>{
+    ACCOUNTS = ACCOUNTS.filter(a=>a.id!==id);
+    saveAccounts();
+    openSettings();
+  }, tr('delete'));
+}
+function addAccountFromSettings(){
+  const val = document.getElementById('newAccInput2').value.trim();
+  if(!val) return;
+  const id = 'acc'+Date.now()+Math.random().toString(36).slice(2,6);
+  ACCOUNTS.push({id,name:val});
+  saveAccounts();
+  openSettings();
 }
 const CATS = ['cat_food','cat_transport','cat_shop','cat_bills','cat_health','cat_leisure','cat_home','cat_other'];
 
@@ -179,10 +232,11 @@ let currentPage = 'dash';
 
 function uid(){return 'e'+Date.now()+Math.random().toString(36).slice(2,8);}
 
+function scopedEntries(){ const def = ACCOUNTS[0] ? ACCOUNTS[0].id : 'wallet'; return ENTRIES.filter(e => (e.account||def) === currentAccount); }
 function computeTotals(){
   let income=0, expense=0, debt=0, credit=0;
   const byPerson = {}; // key: name+type -> {initial, paid, phone, due, type:'debt'|'credit', entries:[]}
-  ENTRIES.forEach(e=>{
+  scopedEntries().forEach(e=>{
     if(e.type==='income') income+=e.amount;
     else if(e.type==='expense') expense+=e.amount;
     else if(e.type==='debt'){ debt+=e.amount; const k='d_'+e.person; byPerson[k]=byPerson[k]||{name:e.person,phone:e.phone,type:'debt',initial:0,paid:0,due:e.due}; byPerson[k].initial+=e.amount; }
@@ -196,8 +250,8 @@ function computeTotals(){
   const net = balance - debtRemaining + creditRemaining;
   return {income, expense, debtRemaining, creditRemaining, balance, net, byPerson};
 }
-function sumRepayDebt(){return ENTRIES.filter(e=>e.type==='repay_debt').reduce((s,e)=>s+e.amount,0);}
-function sumRepayCredit(){return ENTRIES.filter(e=>e.type==='repay_credit').reduce((s,e)=>s+e.amount,0);}
+function sumRepayDebt(){return scopedEntries().filter(e=>e.type==='repay_debt').reduce((s,e)=>s+e.amount,0);}
+function sumRepayCredit(){return scopedEntries().filter(e=>e.type==='repay_credit').reduce((s,e)=>s+e.amount,0);}
 
 function fmt(n){ return (Math.round(n*100)/100).toLocaleString(lang==='ar'?'ar-DZ':'fr-DZ') + ' DZD'; }
 
@@ -220,10 +274,16 @@ function render(){
 
 function renderDash(){
   const t = computeTotals();
-  const walletBal = Math.max(0, computeAccountBalance('wallet'));
-  const ccpBal = computeAccountBalance('ccp');
-  const recent = [...ENTRIES].sort((a,b)=> b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).slice(0,5);
+  const walletBal = Math.max(0, computeMethodBalance('wallet'));
+  const ccpBal = Math.max(0, computeMethodBalance('ccp'));
+  const recent = [...scopedEntries()].sort((a,b)=> b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).slice(0,5);
   return `
+  <div style="display:flex;justify-content:center;margin-bottom:16px;">
+    <button onclick="openSettings()" style="display:flex;align-items:center;gap:6px;background:rgba(44,44,46,.7);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border:1px solid var(--border);border-radius:20px;padding:7px 16px;color:var(--text);font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.3);">
+      <span>${escapeHtml(accountName(currentAccount))}</span>
+      <span style="color:var(--muted);font-size:11px;">▾</span>
+    </button>
+  </div>
   <div class="grid2">
     <div class="card stat"><div class="ic-badge" style="background:rgba(48,209,88,.18);color:var(--accent);">💰</div><div class="label">${tr('balance')}</div><div class="val ${t.balance>=0?'pos':'neg'}">${fmt(t.balance)}</div></div>
     <div class="card stat"><div class="ic-badge" style="background:rgba(10,132,255,.18);color:var(--blue);">📊</div><div class="label">${tr('net')}</div><div class="val ${t.net>=0?'pos':'neg'}">${fmt(t.net)}</div></div>
@@ -245,7 +305,7 @@ function rowHtml(e){
   const signMap = {income:'+',expense:'-',debt:'+',credit:'-',repay_debt:'-',repay_credit:'+'};
   const clsMap = {income:'pos',expense:'neg',debt:'pos',credit:'neg',repay_debt:'neg',repay_credit:'pos'};
   const labelMap = {income:tr('income_l'),expense:tr('expense_l'),debt:tr('debt_l'),credit:tr('credit_l'),repay_debt:tr('repay_l'),repay_credit:tr('repay_l')};
-  const sub = (e.person ? e.person : (e.category? tr(e.category):'')) + ' · ' + acctLabel(e.account);
+  const sub = (e.person ? e.person : (e.category? tr(e.category):'')) + ' · ' + (e.method==='ccp'? tr('ccp_l') : tr('wallet_l'));
   return `<div class="row">
     <div><div class="r-name">${labelMap[e.type]||''}</div><div class="r-sub">${sub} · ${e.date}${e.description?(' · '+escapeHtml(e.description)):''}</div></div>
     <div style="text-align:end">
@@ -258,7 +318,7 @@ function rowHtml(e){
 function escapeHtml(s){return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 function renderTx(){
-  const sorted = [...ENTRIES].sort((a,b)=> b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+  const sorted = [...scopedEntries()].sort((a,b)=> b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
   return `<h2>${tr('all_tx')}</h2><div class="card">${sorted.length? sorted.map(rowHtml).join('') : `<div class="empty">${tr('no_data')}</div>`}</div>`;
 }
 
@@ -388,7 +448,7 @@ function openForm(type, existing){
   const dt = existing && existing.date ? existing.date : today;
   const desc = existing && existing.description ? escapeHtml(existing.description) : '';
   const prePerson = existing && existing.person ? existing.person : '';
-  selectedAccount = existing && existing.account ? existing.account : 'wallet';
+  selectedMethod = existing && existing.method ? existing.method : 'wallet';
   const dateField = isExpense ? '' : `<label>${tr('date')}</label><input id="f_date" type="date" value="${dt}">`;
   const personFields = (type==='debt'||type==='credit') ? `
     <label>${tr('person_name')}</label>
@@ -404,7 +464,7 @@ function openForm(type, existing){
       <label>${tr('amount')}</label><input id="f_amount" type="number" inputmode="decimal" value="${amt}" required>
       ${dateField}
       ${personFields}
-      ${accountChips(selectedAccount)}
+      ${methodChips(selectedMethod)}
       <label>${tr('desc')}</label><textarea id="f_desc" rows="2">${desc}</textarea>
       <button class="primary" onclick="saveForm('${type}','${existing&&existing.id?existing.id:''}')">${tr('save')}</button>
     </div>
@@ -413,10 +473,29 @@ function openForm(type, existing){
 let selectedCat = CATS[0];
 let _detailPerson = '';
 let selectedAccount = 'wallet';
+let selectedMethod = 'wallet';
+function methodChips(current){
+  const cur = current || 'wallet';
+  return `<label>${tr('account_l')}</label><div class="choice" id="methodChoice" style="margin:6px 0;">
+    <button type="button" class="${cur==='wallet'?'sel':''}" data-m="wallet" onclick="selMethod(this)">${tr('wallet_l')}</button>
+    <button type="button" class="${cur==='ccp'?'sel':''}" data-m="ccp" onclick="selMethod(this)">${tr('ccp_l')}</button>
+  </div>`;
+}
+function selMethod(btn){ document.querySelectorAll('#methodChoice button').forEach(b=>b.classList.remove('sel')); btn.classList.add('sel'); selectedMethod = btn.dataset.m; }
+function computeMethodBalance(method){
+  let bal=0;
+  scopedEntries().forEach(e=>{ const m=e.method||'wallet'; if(m!==method) return; bal+=accountDelta(e.type,e.amount); });
+  return bal;
+}
+function computeMethodBalanceExcluding(method, excludeId){
+  let bal=0;
+  scopedEntries().forEach(e=>{ if(e.id===excludeId) return; const m=e.method||'wallet'; if(m!==method) return; bal+=accountDelta(e.type,e.amount); });
+  return bal;
+}
 function selCat(btn){ document.querySelectorAll('#catChoice button').forEach(b=>b.classList.remove('sel')); btn.classList.add('sel'); selectedCat = btn.dataset.cat; }
 function personChips(type){
   const names = new Set();
-  ENTRIES.forEach(e=>{ if(e.type===type && e.person) names.add(e.person); });
+  scopedEntries().forEach(e=>{ if(e.type===type && e.person) names.add(e.person); });
   const arr = Array.from(names);
   if(!arr.length) return '';
   return `<div class="choice" style="margin:6px 0 2px;">${arr.map(n=>`<button type="button" onclick="pickPerson('${encodeURIComponent(n)}')">${escapeHtml(n)}</button>`).join('')}</div>`;
@@ -424,13 +503,19 @@ function personChips(type){
 function pickPerson(nameEnc){
   document.getElementById('f_person').value = decodeURIComponent(nameEnc);
 }
-function acctLabel(acc){ return acc==='ccp' ? tr('ccp_l') : tr('wallet_l'); }
+let ACCOUNTS = [];
+let currentAccount = null;
+function loadAccounts(){
+  try{ const raw = JSON.parse(localStorage.getItem('mf_accounts')); if(raw && raw.length){ ACCOUNTS = raw; return; } }catch(e){}
+  ACCOUNTS = [{id:'wallet',name:(lang==='ar'?'حسابي':(lang==='en'?'My Account':'Mon compte'))}];
+  saveAccounts();
+}
+function saveAccounts(){ localStorage.setItem('mf_accounts', JSON.stringify(ACCOUNTS)); }
+function accountName(acc){ const a = ACCOUNTS.find(x=>x.id===acc); return a ? a.name : acc; }
 function accountChips(current){
-  const cur = current || 'wallet';
-  return `<label>${tr('account_l')}</label><div class="choice" id="acctChoice" style="margin:6px 0;">
-    <button type="button" class="${cur==='wallet'?'sel':''}" data-acc="wallet" onclick="selAcc(this)">${tr('wallet_l')}</button>
-    <button type="button" class="${cur==='ccp'?'sel':''}" data-acc="ccp" onclick="selAcc(this)">${tr('ccp_l')}</button>
-  </div>`;
+  const cur = current || (ACCOUNTS[0] ? ACCOUNTS[0].id : 'wallet');
+  const chips = ACCOUNTS.map(a=>`<button type="button" class="${cur===a.id?'sel':''}" data-acc="${a.id}" onclick="selAcc(this)">${escapeHtml(a.name)}</button>`).join('');
+  return `<label>${tr('account_l')}</label><div class="choice" id="acctChoice" style="margin:6px 0;">${chips}</div>`;
 }
 function selAcc(btn){ document.querySelectorAll('#acctChoice button').forEach(b=>b.classList.remove('sel')); btn.classList.add('sel'); selectedAccount = btn.dataset.acc; }
 function accountDelta(type, amount){
@@ -463,7 +548,7 @@ function editEntry(id){
 function openPersonDetail(name, type){
   _detailPerson = name;
   const otherType = type==='debt' ? 'repay_debt' : 'repay_credit';
-  const related = ENTRIES.filter(e=> e.person===name && (e.type===type || e.type===otherType));
+  const related = scopedEntries().filter(e=> e.person===name && (e.type===type || e.type===otherType));
   const initial = related.filter(e=>e.type===type).reduce((s,e)=>s+e.amount,0);
   const paid = related.filter(e=>e.type===otherType).reduce((s,e)=>s+e.amount,0);
   const rem = initial - paid;
@@ -485,10 +570,11 @@ async function saveForm(type, editId){
   const dateEl = document.getElementById('f_date');
   const date = dateEl ? (dateEl.value || new Date().toISOString().slice(0,10)) : new Date().toISOString().slice(0,10);
   const desc = document.getElementById('f_desc') ? document.getElementById('f_desc').value : '';
-  const acc = selectedAccount || 'wallet';
+  const acc = currentAccount;
+  const method = selectedMethod || 'wallet';
   const delta = accountDelta(type, amount);
-  if(delta<0 && (computeAccountBalanceExcluding(acc, editId) + delta) < 0){ showAlert(tr('insufficient_balance')); return; }
-  const entry = { id: editId || uid(), type, amount, date, description: desc, account: acc };
+  if(delta<0 && (computeMethodBalanceExcluding(method, editId) + delta) < 0){ showAlert(tr('insufficient_balance')); return; }
+  const entry = { id: editId || uid(), type, amount, date, description: desc, account: acc, method };
   if(type==='expense'){ entry.category = 'cat_other'; }
   if(type==='income'){ entry.person = document.getElementById('f_person') ? document.getElementById('f_person').value : ''; }
   if(type==='debt' || type==='credit'){
@@ -502,7 +588,7 @@ async function saveForm(type, editId){
 function openRepay(personName, type, existing){
   const amt = existing && existing.amount!=null ? existing.amount : '';
   const dt = existing && existing.date ? existing.date : new Date().toISOString().slice(0,10);
-  selectedAccount = existing && existing.account ? existing.account : 'wallet';
+  selectedMethod = existing && existing.method ? existing.method : 'wallet';
   document.getElementById('modalRoot').innerHTML = `
   <div class="sheet-overlay" onclick="if(event.target===this)closeModal()">
     <div class="sheet">
@@ -510,7 +596,7 @@ function openRepay(personName, type, existing){
       <h3>${tr('repay_l')} — ${escapeHtml(personName)}</h3>
       <label>${tr('amount')}</label><input id="f_amount" type="number" inputmode="decimal" value="${amt}">
       <label>${tr('date')}</label><input id="f_date" type="date" value="${dt}">
-      ${accountChips(selectedAccount)}
+      ${methodChips(selectedMethod)}
       <button class="primary" onclick="saveRepay('${type}','${escapeHtml(personName).replace(/'/g,"\\'")}','${existing&&existing.id?existing.id:''}')">${tr('save')}</button>
     </div>
   </div>`;
@@ -519,10 +605,11 @@ async function saveRepay(type, person, editId){
   const amount = parseFloat(document.getElementById('f_amount').value);
   if(!amount || amount<=0) return;
   const date = document.getElementById('f_date').value;
-  const acc = selectedAccount || 'wallet';
+  const acc = currentAccount;
+  const method = selectedMethod || 'wallet';
   const delta = accountDelta(type, amount);
-  if(delta<0 && (computeAccountBalanceExcluding(acc, editId) + delta) < 0){ showAlert(tr('insufficient_balance')); return; }
-  await putEntry({ id: editId || uid(), type, amount, date, person, account: acc });
+  if(delta<0 && (computeMethodBalanceExcluding(method, editId) + delta) < 0){ showAlert(tr('insufficient_balance')); return; }
+  await putEntry({ id: editId || uid(), type, amount, date, person, account: acc, method });
   ENTRIES = await allEntries();
   closeModal(); render();
 }
@@ -530,6 +617,8 @@ async function saveRepay(type, person, editId){
 // ---------- init ----------
 (async function init(){
   try{ await openDB(); ENTRIES = await allEntries(); }catch(e){ ENTRIES = []; }
+  loadAccounts();
+  currentAccount = localStorage.getItem('mf_current_account') || (ACCOUNTS[0] ? ACCOUNTS[0].id : 'wallet');
   applyLang();
   go('dash');
 })();
