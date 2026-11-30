@@ -552,12 +552,25 @@ function openPersonDetail(name, type){
   const initial = related.filter(e=>e.type===type).reduce((s,e)=>s+e.amount,0);
   const paid = related.filter(e=>e.type===otherType).reduce((s,e)=>s+e.amount,0);
   const rem = initial - paid;
+  const pct = initial>0 ? Math.min(100, Math.round((paid/initial)*100)) : 0;
+  const isDebt = type==='debt';
+  const grad = isDebt ? 'linear-gradient(135deg, rgba(255,159,10,.95), rgba(255,69,58,.95))' : 'linear-gradient(135deg, rgba(10,132,255,.95), rgba(48,209,88,.95))';
+  const barColor = isDebt ? 'var(--danger)' : 'var(--accent)';
   document.getElementById('modalRoot').innerHTML = `
   <div class="sheet-overlay" onclick="if(event.target===this)closeModal()">
     <div class="sheet">
       <button class="close-x" onclick="closeModal()">✕</button>
-      <h3>${escapeHtml(name)}</h3>
-      <div class="r-sub" style="margin-bottom:10px;">${tr('initial')}: ${fmt(initial)} · ${tr('paid')}: ${fmt(paid)} · ${tr('remaining')}: ${fmt(rem)}</div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+        <div style="width:48px;height:48px;border-radius:16px;background:${grad};display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;color:#fff;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,.3);">${escapeHtml(name.trim().charAt(0).toUpperCase())}</div>
+        <div><h3 style="margin:0;">${escapeHtml(name)}</h3><div class="r-sub">${rem<=0? tr('fully_paid') : tr('remaining')+': '+fmt(rem)}</div></div>
+      </div>
+      <div style="background:var(--surface2);border-radius:8px;height:8px;overflow:hidden;margin-bottom:12px;">
+        <div style="width:${pct}%;height:100%;background:${barColor};border-radius:8px;"></div>
+      </div>
+      <div class="grid2" style="margin-bottom:6px;">
+        <div class="card stat" style="margin-bottom:0;"><div class="label">${tr('initial')}</div><div class="val">${fmt(initial)}</div></div>
+        <div class="card stat" style="margin-bottom:0;"><div class="label">${tr('paid')}</div><div class="val pos">${fmt(paid)}</div></div>
+      </div>
       <div>${related.sort((a,b)=> b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).map(rowHtml).join('') || `<div class="empty">${tr('no_data')}</div>`}</div>
       <button class="primary" onclick="openForm('${type}', {person:_detailPerson})">${type==='debt'?tr('debt_l'):tr('credit_l')}</button>
       ${rem>0?`<button class="secondary" onclick="openRepay(_detailPerson,'${otherType}')">${tr('repay_btn')}</button>`:''}
