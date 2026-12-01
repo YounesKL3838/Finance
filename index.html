@@ -115,7 +115,7 @@ reports_title:"Rapports",total_by_cat:"Dépenses par catégorie",export_json:"Ex
 cat_food:"Alimentation",cat_transport:"Transport",cat_shop:"Shopping",cat_bills:"Factures",cat_health:"Santé",
 cat_leisure:"Loisirs",cat_home:"Maison",cat_other:"Autres",select_person:"Choisir la personne",no_debts:"Aucune dette",
 no_credits:"Aucune créance",confirm_delete:"Supprimer cette opération ?",delete:"Supprimer",source:"Source",
-choose_type:"Choisissez le type d'opération",fully_paid:"Soldé",edit:"Modifier",wallet_l:"Portefeuille (Espèces)",ccp_l:"Compte postal (CCP)",account_l:"Compte",accounts_title:"Mes comptes",insufficient_balance:"Solde insuffisant dans ce compte",yes_l:"Oui",settings_title:"Paramètres",language_l:"Langue",income_by_source:"Revenus par source",switch_account_l:"Changer de compte",today_l:"Aujourd'hui",all_l:"Tout"},
+choose_type:"Choisissez le type d'opération",fully_paid:"Soldé",edit:"Modifier",wallet_l:"Portefeuille (Espèces)",ccp_l:"Compte postal (CCP)",account_l:"Compte",accounts_title:"Mes comptes",insufficient_balance:"Solde insuffisant dans ce compte",yes_l:"Oui",settings_title:"Paramètres",language_l:"Langue",income_by_source:"Revenus par source",switch_account_l:"Changer de compte",today_l:"Aujourd'hui",all_l:"Tout",refresh_l:"Actualiser (Hard refresh)"},
 ar:{nav_home:"الرئيسية",nav_tx:"العمليات",nav_debts:"الديون",nav_reports:"التقارير",
 balance:"الرصيد المتاح",income:"إجمالي الإيرادات",expense:"إجمالي المصاريف",debt_total:"الديون المستحقة علي",
 credit_total:"الأموال المستحقة لي",net:"الرصيد الصافي",recent:"آخر العمليات",no_data:"لا توجد بيانات",
@@ -128,7 +128,7 @@ reports_title:"التقارير",total_by_cat:"المصاريف حسب الفئ�
 cat_food:"غذاء",cat_transport:"نقل",cat_shop:"تسوق",cat_bills:"فواتير",cat_health:"صحة",
 cat_leisure:"ترفيه",cat_home:"منزل",cat_other:"أخرى",select_person:"اختر الشخص",no_debts:"لا توجد ديون",
 no_credits:"لا توجد ديون مستحقة لك",confirm_delete:"هل تريد حذف هذه العملية؟",delete:"حذف",source:"المصدر",
-choose_type:"اختر نوع العملية",fully_paid:"مسدد",edit:"تعديل",wallet_l:"المحفظة",ccp_l:"الحساب البريدي (CCP)",account_l:"الحساب",accounts_title:"حساباتي",insufficient_balance:"الرصيد غير كافٍ في هذا الحساب",yes_l:"نعم",settings_title:"الإعدادات",language_l:"اللغة",income_by_source:"الإيرادات حسب المصدر",switch_account_l:"تبديل الحساب",today_l:"اليوم",all_l:"الكل"},
+choose_type:"اختر نوع العملية",fully_paid:"مسدد",edit:"تعديل",wallet_l:"المحفظة",ccp_l:"الحساب البريدي (CCP)",account_l:"الحساب",accounts_title:"حساباتي",insufficient_balance:"الرصيد غير كافٍ في هذا الحساب",yes_l:"نعم",settings_title:"الإعدادات",language_l:"اللغة",income_by_source:"الإيرادات حسب المصدر",switch_account_l:"تبديل الحساب",today_l:"اليوم",all_l:"الكل",refresh_l:"تحديث كامل (Hard refresh)"},
 en:{nav_home:"Home",nav_tx:"Transactions",nav_debts:"Debts",nav_reports:"Reports",
 balance:"Available balance",income:"Total income",expense:"Total expenses",debt_total:"Debts to pay",
 credit_total:"Credits to collect",net:"Net balance",recent:"Recent transactions",no_data:"No data",
@@ -141,7 +141,7 @@ reports_title:"Reports",total_by_cat:"Expenses by category",export_json:"Export 
 cat_food:"Food",cat_transport:"Transport",cat_shop:"Shopping",cat_bills:"Bills",cat_health:"Health",
 cat_leisure:"Leisure",cat_home:"Home",cat_other:"Other",select_person:"Select person",no_debts:"No debts",
 no_credits:"No credits",confirm_delete:"Delete this transaction?",delete:"Delete",source:"Source",
-choose_type:"Choose transaction type",fully_paid:"Paid off",edit:"Edit",wallet_l:"Wallet (Cash)",ccp_l:"Postal account (CCP)",account_l:"Account",accounts_title:"My accounts",insufficient_balance:"Insufficient balance in this account",yes_l:"Yes",settings_title:"Settings",language_l:"Language",income_by_source:"Income by source",switch_account_l:"Switch account",today_l:"Today",all_l:"All"}
+choose_type:"Choose transaction type",fully_paid:"Paid off",edit:"Edit",wallet_l:"Wallet (Cash)",ccp_l:"Postal account (CCP)",account_l:"Account",accounts_title:"My accounts",insufficient_balance:"Insufficient balance in this account",yes_l:"Yes",settings_title:"Settings",language_l:"Language",income_by_source:"Income by source",switch_account_l:"Switch account",today_l:"Today",all_l:"All",refresh_l:"Hard refresh"}
 };
 let lang = localStorage.getItem('mf_lang') || 'fr';
 function tr(k){return (DICT[lang]&&DICT[lang][k]) || k;}
@@ -169,8 +169,14 @@ function openSettings(){
         <input id="newAccInput2" placeholder="${tr('account_l')}" style="flex:1;">
         <button type="button" class="primary" style="width:auto;margin-top:0;padding:0 18px;" onclick="addAccountFromSettings()">+</button>
       </div>
+      <button class="secondary" style="margin-top:18px;" onclick="hardRefresh()">🔄 ${tr('refresh_l')}</button>
     </div>
   </div>`;
+}
+async function hardRefresh(){
+  try{ if(window.caches){ const ks = await caches.keys(); await Promise.all(ks.map(k=>caches.delete(k))); } }catch(e){}
+  try{ if(navigator.serviceWorker){ const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r=>r.unregister())); } }catch(e){}
+  location.reload();
 }
 function accountManageRows(){
   return ACCOUNTS.map(a=>{
