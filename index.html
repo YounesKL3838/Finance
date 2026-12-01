@@ -64,6 +64,11 @@ button.secondary,.choice button,.add-tile{backdrop-filter:blur(16px) saturate(17
 .choice button.sel{background:var(--blue);border-color:rgba(255,255,255,.35);color:#fff;box-shadow:0 2px 10px rgba(10,132,255,.45),inset 0 1px 0 rgba(255,255,255,.4);}
 button.primary{border:1px solid rgba(255,255,255,.28);box-shadow:0 6px 20px rgba(10,132,255,.45),inset 0 1px 0 rgba(255,255,255,.4);}
 .stat .ic-badge{box-shadow:inset 0 1px 0 rgba(255,255,255,.3);}
+html.modal-open,html.modal-open body{overflow:hidden;}
+.sheet-overlay{touch-action:none;overscroll-behavior:contain;}
+.sheet{touch-action:pan-y;overscroll-behavior:contain;}
+*{scrollbar-width:none;-ms-overflow-style:none;}
+*::-webkit-scrollbar{display:none;width:0;height:0;}
 .hidden{display:none !important;}
 @keyframes fadeInUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
 @keyframes overlayIn{from{opacity:0;}to{opacity:1;}}
@@ -653,6 +658,8 @@ async function saveRepay(type, person, editId){
   try{ await openDB(); ENTRIES = await allEntries(); }catch(e){ ENTRIES = []; }
   loadAccounts();
   currentAccount = localStorage.getItem('mf_current_account') || (ACCOUNTS[0] ? ACCOUNTS[0].id : 'wallet');
+  const mr = document.getElementById('modalRoot');
+  new MutationObserver(()=>document.documentElement.classList.toggle('modal-open', mr.children.length>0)).observe(mr,{childList:true});
   applyLang();
   go('dash');
 })();
