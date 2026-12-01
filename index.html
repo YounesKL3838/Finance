@@ -13,7 +13,7 @@
 }
 *{-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;}
 *{box-sizing:border-box;}
-html,body{height:100%;margin:0;background:var(--bg) radial-gradient(circle at 12% -8%, rgba(10,132,255,.16), transparent 42%), radial-gradient(circle at 88% 2%, rgba(48,209,88,.12), transparent 46%);background-attachment:fixed;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
+html,body{height:100%;margin:0;background-color:var(--bg);background-image:radial-gradient(circle at 10% 0%, rgba(10,132,255,.40), transparent 42%), radial-gradient(circle at 92% 18%, rgba(191,90,242,.30), transparent 40%), radial-gradient(circle at 20% 78%, rgba(48,209,88,.24), transparent 44%), radial-gradient(circle at 90% 95%, rgba(255,159,10,.20), transparent 40%);background-attachment:fixed;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
 body{padding-bottom:env(safe-area-inset-bottom,0px);}
 #app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;}
 [dir="rtl"] body{direction:rtl;}
@@ -54,6 +54,16 @@ label{font-size:12px;color:var(--muted);margin-top:10px;display:block;}
 .add-tile{border:1px solid var(--border);border-radius:16px;padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--text);}
 .add-tile-ic{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;}
 .add-tile-label{font-size:13px;font-weight:600;}
+/* Liquid Glass */
+.card{background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.04));backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(255,255,255,.05);}
+.sheet{background:rgba(32,32,38,.6);backdrop-filter:blur(40px) saturate(190%);-webkit-backdrop-filter:blur(40px) saturate(190%);border:1px solid rgba(255,255,255,.14);border-bottom:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.25);}
+.sheet-overlay{background:rgba(0,0,0,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
+nav{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.06);}
+input,select,textarea{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);}
+button.secondary,.choice button,.add-tile{backdrop-filter:blur(16px) saturate(170%);-webkit-backdrop-filter:blur(16px) saturate(170%);background-color:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.22);}
+.choice button.sel{background:var(--blue);border-color:rgba(255,255,255,.35);color:#fff;box-shadow:0 2px 10px rgba(10,132,255,.45),inset 0 1px 0 rgba(255,255,255,.4);}
+button.primary{border:1px solid rgba(255,255,255,.28);box-shadow:0 6px 20px rgba(10,132,255,.45),inset 0 1px 0 rgba(255,255,255,.4);}
+.stat .ic-badge{box-shadow:inset 0 1px 0 rgba(255,255,255,.3);}
 .hidden{display:none !important;}
 @keyframes fadeInUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
 @keyframes overlayIn{from{opacity:0;}to{opacity:1;}}
@@ -100,7 +110,7 @@ reports_title:"Rapports",total_by_cat:"Dépenses par catégorie",export_json:"Ex
 cat_food:"Alimentation",cat_transport:"Transport",cat_shop:"Shopping",cat_bills:"Factures",cat_health:"Santé",
 cat_leisure:"Loisirs",cat_home:"Maison",cat_other:"Autres",select_person:"Choisir la personne",no_debts:"Aucune dette",
 no_credits:"Aucune créance",confirm_delete:"Supprimer cette opération ?",delete:"Supprimer",source:"Source",
-choose_type:"Choisissez le type d'opération",fully_paid:"Soldé",edit:"Modifier",wallet_l:"Portefeuille (Espèces)",ccp_l:"Compte postal (CCP)",account_l:"Compte",accounts_title:"Mes comptes",insufficient_balance:"Solde insuffisant dans ce compte",yes_l:"Oui",settings_title:"Paramètres",language_l:"Langue",income_by_source:"Revenus par source",switch_account_l:"Changer de compte"},
+choose_type:"Choisissez le type d'opération",fully_paid:"Soldé",edit:"Modifier",wallet_l:"Portefeuille (Espèces)",ccp_l:"Compte postal (CCP)",account_l:"Compte",accounts_title:"Mes comptes",insufficient_balance:"Solde insuffisant dans ce compte",yes_l:"Oui",settings_title:"Paramètres",language_l:"Langue",income_by_source:"Revenus par source",switch_account_l:"Changer de compte",today_l:"Aujourd'hui",all_l:"Tout"},
 ar:{nav_home:"الرئيسية",nav_tx:"العمليات",nav_debts:"الديون",nav_reports:"التقارير",
 balance:"الرصيد المتاح",income:"إجمالي الإيرادات",expense:"إجمالي المصاريف",debt_total:"الديون المستحقة علي",
 credit_total:"الأموال المستحقة لي",net:"الرصيد الصافي",recent:"آخر العمليات",no_data:"لا توجد بيانات",
@@ -113,7 +123,7 @@ reports_title:"التقارير",total_by_cat:"المصاريف حسب الفئ�
 cat_food:"غذاء",cat_transport:"نقل",cat_shop:"تسوق",cat_bills:"فواتير",cat_health:"صحة",
 cat_leisure:"ترفيه",cat_home:"منزل",cat_other:"أخرى",select_person:"اختر الشخص",no_debts:"لا توجد ديون",
 no_credits:"لا توجد ديون مستحقة لك",confirm_delete:"هل تريد حذف هذه العملية؟",delete:"حذف",source:"المصدر",
-choose_type:"اختر نوع العملية",fully_paid:"مسدد",edit:"تعديل",wallet_l:"المحفظة",ccp_l:"الحساب البريدي (CCP)",account_l:"الحساب",accounts_title:"حساباتي",insufficient_balance:"الرصيد غير كافٍ في هذا الحساب",yes_l:"نعم",settings_title:"الإعدادات",language_l:"اللغة",income_by_source:"الإيرادات حسب المصدر",switch_account_l:"تبديل الحساب"},
+choose_type:"اختر نوع العملية",fully_paid:"مسدد",edit:"تعديل",wallet_l:"المحفظة",ccp_l:"الحساب البريدي (CCP)",account_l:"الحساب",accounts_title:"حساباتي",insufficient_balance:"الرصيد غير كافٍ في هذا الحساب",yes_l:"نعم",settings_title:"الإعدادات",language_l:"اللغة",income_by_source:"الإيرادات حسب المصدر",switch_account_l:"تبديل الحساب",today_l:"اليوم",all_l:"الكل"},
 en:{nav_home:"Home",nav_tx:"Transactions",nav_debts:"Debts",nav_reports:"Reports",
 balance:"Available balance",income:"Total income",expense:"Total expenses",debt_total:"Debts to pay",
 credit_total:"Credits to collect",net:"Net balance",recent:"Recent transactions",no_data:"No data",
@@ -126,7 +136,7 @@ reports_title:"Reports",total_by_cat:"Expenses by category",export_json:"Export 
 cat_food:"Food",cat_transport:"Transport",cat_shop:"Shopping",cat_bills:"Bills",cat_health:"Health",
 cat_leisure:"Leisure",cat_home:"Home",cat_other:"Other",select_person:"Select person",no_debts:"No debts",
 no_credits:"No credits",confirm_delete:"Delete this transaction?",delete:"Delete",source:"Source",
-choose_type:"Choose transaction type",fully_paid:"Paid off",edit:"Edit",wallet_l:"Wallet (Cash)",ccp_l:"Postal account (CCP)",account_l:"Account",accounts_title:"My accounts",insufficient_balance:"Insufficient balance in this account",yes_l:"Yes",settings_title:"Settings",language_l:"Language",income_by_source:"Income by source",switch_account_l:"Switch account"}
+choose_type:"Choose transaction type",fully_paid:"Paid off",edit:"Edit",wallet_l:"Wallet (Cash)",ccp_l:"Postal account (CCP)",account_l:"Account",accounts_title:"My accounts",insufficient_balance:"Insufficient balance in this account",yes_l:"Yes",settings_title:"Settings",language_l:"Language",income_by_source:"Income by source",switch_account_l:"Switch account",today_l:"Today",all_l:"All"}
 };
 let lang = localStorage.getItem('mf_lang') || 'fr';
 function tr(k){return (DICT[lang]&&DICT[lang][k]) || k;}
@@ -276,7 +286,7 @@ function renderDash(){
   const t = computeTotals();
   const walletBal = Math.max(0, computeMethodBalance('wallet'));
   const ccpBal = Math.max(0, computeMethodBalance('ccp'));
-  const recent = [...scopedEntries()].sort((a,b)=> b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).slice(0,5);
+  const recent = scopedEntries().filter(e=>e.date===todayStr()).sort((a,b)=> b.id.localeCompare(a.id));
   return `
   <div style="display:flex;justify-content:center;margin-bottom:16px;">
     <button onclick="openSettings()" style="display:flex;align-items:center;gap:6px;background:rgba(44,44,46,.7);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border:1px solid var(--border);border-radius:20px;padding:7px 16px;color:var(--text);font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.3);">
@@ -297,7 +307,7 @@ function renderDash(){
     <div class="card stat"><div class="ic-badge" style="background:rgba(142,142,147,.18);color:var(--text);">👛</div><div class="label">${tr('wallet_l')}</div><div class="val ${walletBal>=0?'pos':'neg'}">${fmt(walletBal)}</div></div>
     <div class="card stat"><div class="ic-badge" style="background:rgba(10,132,255,.18);color:var(--blue);">🏤</div><div class="label">${tr('ccp_l')}</div><div class="val ${ccpBal>=0?'pos':'neg'}">${fmt(ccpBal)}</div></div>
   </div>
-  <h2>${tr('recent')}</h2>
+  <h2>${tr('today_l')}</h2>
   <div class="card">${recent.length? recent.map(rowHtml).join('') : `<div class="empty">${tr('no_data')}</div>`}</div>`;
 }
 
@@ -317,9 +327,20 @@ function rowHtml(e){
 }
 function escapeHtml(s){return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
+let txFilter = 'all', txDate = '';
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function setTxFilter(f){ txFilter = f; if(f==='date' && !txDate) txDate = todayStr(); render(); }
+function setTxDate(v){ txDate = v; render(); }
 function renderTx(){
-  const sorted = [...scopedEntries()].sort((a,b)=> b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
-  return `<h2>${tr('all_tx')}</h2><div class="card">${sorted.length? sorted.map(rowHtml).join('') : `<div class="empty">${tr('no_data')}</div>`}</div>`;
+  let list = [...scopedEntries()];
+  if(txFilter==='today') list = list.filter(e=>e.date===todayStr());
+  else if(txFilter==='date') list = list.filter(e=>e.date===txDate);
+  const sorted = list.sort((a,b)=> b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+  const chip = (f,label)=>`<button type="button" class="${txFilter===f?'sel':''}" onclick="setTxFilter('${f}')">${label}</button>`;
+  return `<h2>${tr('all_tx')}</h2>
+  <div class="choice" style="margin-bottom:8px;">${chip('today',tr('today_l'))}${chip('date',tr('date'))}${chip('all',tr('all_l'))}</div>
+  ${txFilter==='date'?`<input type="date" value="${txDate}" onchange="setTxDate(this.value)" style="margin-bottom:10px;">`:''}
+  <div class="card">${sorted.length? sorted.map(rowHtml).join('') : `<div class="empty">${tr('no_data')}</div>`}</div>`;
 }
 
 function renderDebts(){
